@@ -1,5 +1,5 @@
 evaluation:
-  episode_seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+  episode_seeds: {start: 100, count: 100}
   max_episode_steps: 1000
   device: cpu
 

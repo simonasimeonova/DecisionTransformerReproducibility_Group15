@@ -25,6 +25,10 @@ def load_settings(config_path):
     for section in ("evaluation", "model"):
         settings[section] = {**defaults[section], **settings.get(section, {})}
 
+    seeds = settings["evaluation"]["episode_seeds"]
+    if isinstance(seeds, dict):
+        settings["evaluation"]["episode_seeds"] = list(range(seeds["start"], seeds["start"] + seeds["count"]))
+
     # Paths in the YAML are relative to that YAML file.
     settings["dataset_path"] = str((config_path.parent / settings["dataset_path"]).resolve())
     for checkpoint in settings["checkpoints"].values():
