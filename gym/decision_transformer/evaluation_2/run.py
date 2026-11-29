@@ -99,31 +99,31 @@ def run(settings, claim, output, completed):
             writer = csv.writer(file)
             writer.writerow(["claim", "environment", "dataset", "checkpoint", "K",
                              "training_seed", "target_return", "episode_seed", "episode_return", "episode_length"])
-            loaded_checkpoint = None
-            for name, checkpoint_name, target, seed, key in pending:
-                checkpoint = settings["checkpoints"][checkpoint_name]
-                if checkpoint_name != loaded_checkpoint:
-                    loaded_checkpoint = checkpoint_name
-                    model = load_model(checkpoint, model_config, env, evaluation["device"])
-                random.seed(seed)
-                np.random.seed(seed)
-                torch.manual_seed(seed)
-                env.seed(seed)
-                env.action_space.seed(seed)
-                with torch.no_grad():
-                    reward, length = evaluate_episode_rtg(
-                        env, env.observation_space.shape[0], env.action_space.shape[0], model,
-                        max_ep_len=evaluation["max_episode_steps"], device=evaluation["device"],
-                        state_mean=state_mean, state_std=state_std,
-                        scale=model_config["scale"], target_return=target / model_config["scale"],
-                        mode=model_config["mode"],
-                    )
-                writer.writerow([claims.index(name) + 1, settings["environment"], settings["dataset"],
-                                 checkpoint_name, checkpoint["K"], checkpoint["training_seed"],
-                                 target, seed, reward, length])
-                file.flush()
-                completed.add(key)
-                print(f"{name}: {checkpoint_name}, target={target}, seed={seed}, return={reward:.2f}", flush=True)
+        loaded_checkpoint = None
+        for name, checkpoint_name, target, seed, key in pending:
+            checkpoint = settings["checkpoints"][checkpoint_name]
+            if checkpoint_name != loaded_checkpoint:
+                loaded_checkpoint = checkpoint_name
+                model = load_model(checkpoint, model_config, env, evaluation["device"])
+            random.seed(seed)
+            np.random.seed(seed)
+            torch.manual_seed(seed)
+            env.seed(seed)
+            env.action_space.seed(seed)
+            with torch.no_grad():
+                reward, length = evaluate_episode_rtg(
+                    env, env.observation_space.shape[0], env.action_space.shape[0], model,
+                    max_ep_len=evaluation["max_episode_steps"], device=evaluation["device"],
+                    state_mean=state_mean, state_std=state_std,
+                    scale=model_config["scale"], target_return=target / model_config["scale"],
+                    mode=model_config["mode"],
+                )
+            with (output / "episodes.csv").open("a", newline="") as file:
+                csv.writer(file).writerow([claims.index(name) + 1, settings["environment"], settings["dataset"],
+                                          checkpoint_name, checkpoint["K"], checkpoint["training_seed"],
+                                          target, seed, reward, length])
+            completed.add(key)
+            print(f"{name}: {checkpoint_name}, target={target}, seed={seed}, return={reward:.2f}", flush=True)
     finally:
         env.close()
     return True
