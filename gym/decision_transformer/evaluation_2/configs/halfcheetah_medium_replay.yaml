@@ -40,4 +40,4 @@ return_conditioning:
 context_comparison:
   enabled: true
   checkpoints: [k1_seed42, k1_seed43, k1_seed44, k20_seed42, k20_seed43, k20_seed44]
-  targets: [4600]
+  targets: [3800, 4600]
